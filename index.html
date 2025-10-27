@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>技術繪圖設計應用程式 - De La Salle Secondary School NT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tool-item {
+            cursor: grab;
+            transition: transform 0.2s ease;
+        }
+        .tool-item:hover {
+            transform: scale(1.05);
+        }
+        .tool-item:active {
+            cursor: grabbing;
+        }
+        .canvas-area {
+            background: white;
+        }
+        .dark .canvas-area {
+            background: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 min-h-screen">
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <div class="container mx-auto p-4">
+        <!-- Header -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
+            <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">技術繪圖設計應用程式</h1>
+            <p class="text-gray-600 dark:text-gray-300">De La Salle Secondary School NT</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">拖拉工具到畫布上，輸入尺寸來繪製準確的技術圖形</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Toolbox -->
+            <div class="lg:col-span-1">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-6">
+                    <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">繪圖工具</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="rectangle" draggable="true">
+                            <div class="w-8 h-6 bg-transparent border-2 border-gray-600 dark:border-gray-300 mx-auto mb-2"></div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">木箱門</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="aquagrass" draggable="true">
+                            <div class="w-8 h-8 mx-auto mb-2 relative">
+                                <svg viewBox="0 0 32 32" class="w-full h-full">
+                                    <rect x="8" y="12" width="16" height="4" fill="#e5e7eb" stroke="#6b7280" stroke-width="1"/>
+                                    <rect x="4" y="13" width="6" height="2" fill="#9ca3af"/>
+                                    <rect x="24" y="13.5" width="6" height="1" fill="#6b7280"/>
+                                    <line x1="12" y1="11" x2="12" y2="12" stroke="#6b7280" stroke-width="0.5"/>
+                                    <line x1="16" y1="11" x2="16" y2="12" stroke="#6b7280" stroke-width="0.5"/>
+                                    <line x1="20" y1="11" x2="20" y2="12" stroke="#6b7280" stroke-width="0.5"/>
+                                </svg>
+                            </div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">水草</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="line" draggable="true">
+                            <div class="w-8 h-0 border-t-2 border-gray-600 dark:border-gray-300 mx-auto mb-4 mt-4"></div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">直線</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="dimension" draggable="true">
+                            <div class="w-8 h-2 mx-auto mb-2 relative">
+                                <div class="absolute inset-0 border-t-2 border-red-500"></div>
+                                <div class="absolute -left-1 -top-1 w-2 h-2 border-l-2 border-red-500"></div>
+                                <div class="absolute -right-1 -top-1 w-2 h-2 border-r-2 border-red-500"></div>
+                            </div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">尺寸線</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="ledstrip" draggable="true">
+                            <div class="w-8 h-3 mx-auto mb-2 relative bg-yellow-400 rounded-sm">
+                                <div class="absolute inset-0 flex justify-around items-center">
+                                    <div class="w-1 h-1 bg-yellow-600 rounded-full"></div>
+                                    <div class="w-1 h-1 bg-yellow-600 rounded-full"></div>
+                                    <div class="w-1 h-1 bg-yellow-600 rounded-full"></div>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">燈帶</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="controlboard" draggable="true">
+                            <div class="w-8 h-6 mx-auto mb-2 relative bg-green-600 rounded-sm border border-gray-400">
+                                <div class="absolute top-1 left-1 w-1 h-1 bg-gray-300 rounded-full"></div>
+                                <div class="absolute top-1 right-1 w-1 h-1 bg-gray-300 rounded-full"></div>
+                                <div class="absolute bottom-1 left-1 w-1 h-1 bg-gray-300 rounded-full"></div>
+                                <div class="absolute bottom-1 right-1 w-1 h-1 bg-gray-300 rounded-full"></div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-2 h-1 bg-gray-800 rounded-sm"></div>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">控制板</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="batterybox" draggable="true">
+                            <div class="w-8 h-6 mx-auto mb-2 relative bg-gray-800 dark:bg-gray-300 rounded-sm border border-gray-600 dark:border-gray-500">
+                                <div class="absolute top-1 left-1 w-2 h-4 bg-gray-600 dark:bg-gray-500 rounded-sm"></div>
+                                <div class="absolute top-1 right-1 w-2 h-4 bg-gray-600 dark:bg-gray-500 rounded-sm"></div>
+                                <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-3 h-1 bg-red-600 rounded-sm"></div>
+                                <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-3 h-1 bg-gray-600 dark:bg-gray-500 rounded-sm"></div>
+                            </div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">電池盒</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="pipette" draggable="true">
+                            <div class="w-8 h-8 mx-auto mb-2 relative">
+                                <svg viewBox="0 0 32 32" class="w-full h-full">
+                                    <rect x="15" y="4" width="2" height="24" fill="#e5e7eb" stroke="#6b7280" stroke-width="0.5"/>
+                                    <circle cx="16" cy="6" r="3" fill="#ef4444" stroke="#dc2626" stroke-width="0.5"/>
+                                    <line x1="13" y1="10" x2="15" y2="10" stroke="#6b7280" stroke-width="0.5"/>
+                                    <line x1="13" y1="14" x2="15" y2="14" stroke="#6b7280" stroke-width="0.5"/>
+                                    <line x1="13" y1="18" x2="15" y2="18" stroke="#6b7280" stroke-width="0.5"/>
+                                    <line x1="13" y1="22" x2="15" y2="22" stroke="#6b7280" stroke-width="0.5"/>
+                                    <polygon points="15,28 17,28 16,30" fill="#6b7280"/>
+                                </svg>
+                            </div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">移液管</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="wire" draggable="true">
+                            <div class="w-8 h-6 mx-auto mb-2 relative">
+                                <svg viewBox="0 0 32 24" class="w-full h-full">
+                                    <path d="M2 12 Q8 4, 16 12 T30 12" stroke="currentColor" stroke-width="2" fill="none" class="text-gray-600 dark:text-gray-300"/>
+                                </svg>
+                            </div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">電線</span>
+                        </div>
+                        <div class="tool-item bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 text-center" data-tool="switch" draggable="true">
+                            <div class="w-8 h-4 mx-auto mb-2 relative bg-gray-300 dark:bg-gray-600 rounded-full">
+                                <div class="absolute left-1 top-1 w-2 h-2 bg-blue-500 rounded-full"></div>
+                            </div>
+                            <span class="text-xs text-gray-600 dark:text-gray-300">開關</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dimension Input -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 mb-6">
+                    <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">尺寸設定</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">長度 (mm)</label>
+                            <input type="number" id="lengthInput" value="140" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">寬度 (mm)</label>
+                            <input type="number" id="widthInput" value="500" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <button id="clearCanvas" class="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-md transition duration-200">
+                            清除畫布
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Component Size Settings -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4">
+                    <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">元件尺寸設定</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">燈帶長度 (mm)</label>
+                            <input type="number" id="ledStripLength" value="200" min="50" max="450" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">控制板大小 (mm)</label>
+                            <select id="controlBoardSize" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                                <option value="small">小 (40×25)</option>
+                                <option value="medium" selected>中 (60×40)</option>
+                                <option value="large">大 (80×50)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">電池盒大小 (mm)</label>
+                            <select id="batteryBoxSize" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                                <option value="small">1節AA (16×60)</option>
+                                <option value="medium" selected>2節AA (32×60)</option>
+                                <option value="large">4節AA (64×60)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">水草長度 (mm)</label>
+                            <input type="number" id="aquagrassLength" value="150" min="50" max="300" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">移液管長度 (mm)</label>
+                            <input type="number" id="pipetteLength" value="200" min="100" max="400" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">工具方向</label>
+                            <select id="toolOrientation" class="w-full px-3 py-2 text-base border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                                <option value="vertical">垂直 (打直)</option>
+                                <option value="horizontal">水平</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Canvas Area -->
+            <div class="lg:col-span-3">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4">
+                    <h2 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">繪圖畫布</h2>
+                    <div class="canvas-area border-2 border-gray-300 dark:border-gray-600 rounded-lg relative overflow-hidden" id="canvasContainer">
+                        <canvas id="drawingCanvas" class="block cursor-crosshair" width="800" height="600"></canvas>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+                        <p>• 從左側工具箱拖拉工具到畫布上</p>
+                        <p>• 點擊元件可選中並顯示控制點</p>
+                        <p>• <strong>旋轉：拖拽綠色圓形旋轉手柄</strong> 自由旋轉元件</p>
+                        <p>• <strong>自由變形：直接拖拽藍色角點</strong> 每個角點都可以獨立移動形成任意四邊形</p>
+                        <p>• <strong>整邊移動：拖拽綠色邊線中點</strong> 同時移動兩個角點保持邊線平行</p>
+                        <p>• <strong>刪除：點擊紅色X按鈕或按Delete鍵</strong> 刪除選中的元件</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (typeof TechnicalDrawingApp === 'undefined') {
+            class TechnicalDrawingApp {
+                constructor() {
+                    this.canvas = document.getElementById('drawingCanvas');
+                    this.ctx = this.canvas.getContext('2d');
+                    this.scale = 0.8;
+                    this.objects = [];
+                    this.selectedTool = null;
+                    this.isDragging = false;
+                    this.startX = 0;
+                    this.startY = 0;
+                    this.selectedObject = null;
+                    this.isMovingObject = false;
+                    this.isResizing = false;
+                    this.isRotating = false;
+                    this.resizeHandle = null;
+                    this.objectOffset = { x: 0, y: 0 };
+                    this.isSkewMode = false;
+                    this.lastClickTime = 0;
+                    this.lastClickHandle = null;
+                    this.rotationStartAngle = 0;
+                    
+                    this.setupEventListeners();
+                    this.resizeCanvas();
+                    this.drawInitialCube();
+                }
+
+                setupEventListeners() {
+                    document.querySelectorAll('.tool-item').forEach(tool => {
+                        tool.addEventListener('dragstart', (e) => {
+                            this.selectedTool = e.target.dataset.tool;
+                            e.dataTransfer.effectAllowed = 'copy';
+                        });
+                        
+                        tool.addEventListener('click', (e) => {
+                            this.selectedTool = e.target.dataset.tool;
+                            document.querySelectorAll('.tool-item').forEach(t => t.classList.remove('ring-2', 'ring-blue-500'));
+                            e.target.classList.add('ring-2', 'ring-blue-500');
+                        });
+                    });
+
+                    this.canvas.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'copy';
+                    });
+
+                    this.canvas.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        const rect = this.canvas.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        this.addObject(this.selectedTool, x, y);
+                    });
+
+                    this.canvas.addEventListener('mousedown', (e) => {
+                        const rect = this.canvas.getBoundingClientRect();
+                        const mouseX = e.clientX - rect.left;
+                        const mouseY = e.clientY - rect.top;
+                        
+                        // Check for delete button first
+                        if (this.selectedObject && this.selectedObject.type !== 'cube') {
+                            const deleteButton = this.getDeleteButtonAt(mouseX, mouseY);
+                            if (deleteButton) {
+                                this.deleteSelectedObject();
+                                return;
+                            }
+                        }
+
+                        // Check for rotation handle
+                        if (this.selectedObject && this.selectedObject.type !== 'cube') {
+                            const rotationHandle = this.getRotationHandleAt(mouseX, mouseY);
+                            if (rotationHandle) {
+                                this.isRotating = true;
+                                this.rotationStartAngle = this.getAngle(mouseX, mouseY, this.getObjectCenter(this.selectedObject));
+                                this.canvas.style.cursor = 'grabbing';
+                                return;
+                            }
+                        }
+                        
+                        // Check for resize handle
+                        if (this.selectedObject && this.selectedObject.type === 'rectangle') {
+                            const handle = this.getResizeHandleAt(mouseX, mouseY);
+                            if (handle) {
+                                const currentTime = Date.now();
+                                if (currentTime - this.lastClickTime < 300 && 
+                                    this.lastClickHandle === handle && 
+                                    ['nw', 'ne', 'sw', 'se'].includes(handle)) {
+                                    this.isSkewMode = !this.isSkewMode;
+                                    this.redraw();
+                                    return;
+                                }
+                                
+                                this.lastClickTime = currentTime;
+                                this.lastClickHandle = handle;
+                                this.isResizing = true;
+                                this.resizeHandle = handle;
+                                this.canvas.style.cursor = this.getResizeCursor(handle);
+                                return;
+                            }
+                        }
+                        
+                        const clickedObject = this.getObjectAt(mouseX, mouseY);
+                        
+                        if (clickedObject) {
+                            this.selectedObject = clickedObject;
+                            this.isMovingObject = true;
+                            this.selectedTool = null;
+                            this.isSkewMode = false;
+                            
+                            if (clickedObject.type === 'line' || clickedObject.type === 'dimension' || clickedObject.type === 'wire') {
+                                this.objectOffset.x = mouseX - clickedObject.x1;
+                                this.objectOffset.y = mouseY - clickedObject.y1;
+                            } else {
+                                this.objectOffset.x = mouseX - clickedObject.x;
+                                this.objectOffset.y = mouseY - clickedObject.y;
+                            }
+                            
+                            this.canvas.style.cursor = 'grabbing';
+                        } else {
+                            this.selectedObject = null;
+                            this.isSkewMode = false;
+                            
+                            if (this.selectedTool) {
+                                this.startX = mouseX;
+                                this.startY = mouseY;
+                                this.isDragging = true;
+                            }
+                        }
+                        
+                        this.redraw();
+                    });
+
+                    this.canvas.addEventListener('mousemove', (e) => {
+                        const rect = this.canvas.getBoundingClientRect();
+                        const mouseX = e.clientX - rect.left;
+                        const mouseY = e.clientY - rect.top;
+                        
+                        if (this.isRotating && this.selectedObject) {
+                            const center = this.getObjectCenter(this.selectedObject);
+                            const currentAngle = this.getAngle(mouseX, mouseY, center);
+                            const deltaAngle = currentAngle - this.rotationStartAngle;
+                            this.selectedObject.rotation = (this.selectedObject.rotation || 0) + deltaAngle;
+                            this.rotationStartAngle = currentAngle;
+                            this.redraw();
+                        } else if (this.isResizing && this.selectedObject && this.resizeHandle) {
+                            this.resizeObject(mouseX, mouseY, e.shiftKey || this.isSkewMode);
+                            this.redraw();
+                        } else if (this.isMovingObject && this.selectedObject) {
+                            const newX = mouseX - this.objectOffset.x;
+                            const newY = mouseY - this.objectOffset.y;
+                            
+                            if (this.selectedObject.type === 'line' || this.selectedObject.type === 'dimension' || this.selectedObject.type === 'wire') {
+                                const deltaX = newX - this.selectedObject.x1;
+                                const deltaY = newY - this.selectedObject.y1;
+                                this.selectedObject.x1 = newX;
+                                this.selectedObject.y1 = newY;
+                                this.selectedObject.x2 += deltaX;
+                                this.selectedObject.y2 += deltaY;
+                            } else if (this.selectedObject.type === 'rectangle' && this.selectedObject.corners) {
+                                // 計算移動的距離
+                                const deltaX = newX - this.selectedObject.x;
+                                const deltaY = newY - this.selectedObject.y;
+                                
+                                // 更新corners座標
+                                this.selectedObject.corners.topLeft.x += deltaX;
+                                this.selectedObject.corners.topLeft.y += deltaY;
+                                this.selectedObject.corners.topRight.x += deltaX;
+                                this.selectedObject.corners.topRight.y += deltaY;
+                                this.selectedObject.corners.bottomLeft.x += deltaX;
+                                this.selectedObject.corners.bottomLeft.y += deltaY;
+                                this.selectedObject.corners.bottomRight.x += deltaX;
+                                this.selectedObject.corners.bottomRight.y += deltaY;
+                                
+                                // 更新基本座標
+                                this.selectedObject.x = newX;
+                                this.selectedObject.y = newY;
+                            } else {
+                                this.selectedObject.x = newX;
+                                this.selectedObject.y = newY;
+                            }
+                            
+                            this.redraw();
+                        } else if (this.isDragging && this.selectedTool) {
+                            this.drawPreview(this.startX, this.startY, mouseX, mouseY);
+                        } else {
+                            // Check for various handles
+                            if (this.selectedObject && this.selectedObject.type !== 'cube') {
+                                const rotationHandle = this.getRotationHandleAt(mouseX, mouseY);
+                                if (rotationHandle) {
+                                    this.canvas.style.cursor = 'grab';
+                                    return;
+                                }
+                            }
+
+                            if (this.selectedObject && this.selectedObject.type === 'rectangle') {
+                                const handle = this.getResizeHandleAt(mouseX, mouseY);
+                                if (handle) {
+                                    this.canvas.style.cursor = this.getResizeCursor(handle);
+                                    return;
+                                }
+                            }
+                            
+                            const hoveredObject = this.getObjectAt(mouseX, mouseY);
+                            if (hoveredObject) {
+                                this.canvas.style.cursor = 'grab';
+                            } else {
+                                this.canvas.style.cursor = this.selectedTool ? 'crosshair' : 'default';
+                            }
+                        }
+                    });
+
+                    this.canvas.addEventListener('mouseup', (e) => {
+                        if (this.isRotating) {
+                            this.isRotating = false;
+                            this.canvas.style.cursor = 'default';
+                        } else if (this.isResizing) {
+                            this.isResizing = false;
+                            this.resizeHandle = null;
+                            this.canvas.style.cursor = 'default';
+                        } else if (this.isMovingObject) {
+                            this.isMovingObject = false;
+                            this.canvas.style.cursor = 'default';
+                        } else if (this.isDragging && this.selectedTool) {
+                            const rect = this.canvas.getBoundingClientRect();
+                            const endX = e.clientX - rect.left;
+                            const endY = e.clientY - rect.top;
+                            this.addObject(this.selectedTool, this.startX, this.startY, endX, endY);
+                            this.isDragging = false;
+                        }
+                    });
+
+                    document.getElementById('clearCanvas').addEventListener('click', () => {
+                        this.clearCanvas();
+                    });
+
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Delete' && this.selectedObject && this.selectedObject.type !== 'cube') {
+                            this.deleteSelectedObject();
+                        }
+                    });
+
+                    window.addEventListener('resize', () => {
+                        this.resizeCanvas();
+                    });
+                }
+
+                resizeCanvas() {
+                    const container = document.getElementById('canvasContainer');
+                    const containerRect = container.getBoundingClientRect();
+                    this.canvas.width = Math.min(800, containerRect.width - 20);
+                    this.canvas.height = Math.min(600, window.innerHeight * 0.6);
+                    this.redraw();
+                }
+
+                addObject(tool, x1, y1, x2 = null, y2 = null) {
+                    const length = parseInt(document.getElementById('lengthInput').value);
+                    const width = parseInt(document.getElementById('widthInput').value);
+
+                    switch (tool) {
+                        case 'rectangle':
+                            this.objects.push({
+                                type: 'rectangle',
+                                x: x1,
+                                y: y1,
+                                width: length * this.scale,
+                                height: width * this.scale,
+                                skewX: 0,
+                                skewY: 0,
+                                rotation: 0
+                            });
+                            break;
+                        case 'aquagrass':
+                            const aquagrassLength = parseInt(document.getElementById('aquagrassLength').value) * this.scale;
+                            const aquagrassOrientation = document.getElementById('toolOrientation').value;
+                            this.objects.push({
+                                type: 'aquagrass',
+                                x: x1,
+                                y: y1,
+                                length: aquagrassLength,
+                                width: 8 * this.scale,
+                                orientation: aquagrassOrientation,
+                                rotation: 0
+                            });
+                            break;
+                        case 'pipette':
+                            const pipetteLength = parseInt(document.getElementById('pipetteLength').value) * this.scale;
+                            const pipetteOrientation = document.getElementById('toolOrientation').value;
+                            this.objects.push({
+                                type: 'pipette',
+                                x: x1,
+                                y: y1,
+                                length: pipetteLength,
+                                width: 6 * this.scale,
+                                orientation: pipetteOrientation,
+                                rotation: 0
+                            });
+                            break;
+                        case 'ledstrip':
+                            const ledLength = parseInt(document.getElementById('ledStripLength').value) * this.scale;
+                            this.objects.push({
+                                type: 'ledstrip',
+                                x: x1,
+                                y: y1,
+                                width: ledLength,
+                                height: 12 * this.scale,
+                                rotation: 0
+                            });
+                            break;
+                        case 'controlboard':
+                            const boardSize = this.getControlBoardSize();
+                            this.objects.push({
+                                type: 'controlboard',
+                                x: x1,
+                                y: y1,
+                                width: boardSize.width * this.scale,
+                                height: boardSize.height * this.scale,
+                                rotation: 0
+                            });
+                            break;
+                        case 'batterybox':
+                            const batteryBoxSize = this.getBatteryBoxSize();
+                            this.objects.push({
+                                type: 'batterybox',
+                                x: x1,
+                                y: y1,
+                                width: batteryBoxSize.width * this.scale,
+                                height: batteryBoxSize.height * this.scale,
+                                rotation: 0
+                            });
+                            break;
+                        case 'switch':
+                            this.objects.push({
+                                type: 'switch',
+                                x: x1,
+                                y: y1,
+                                width: 20 * this.scale,
+                                height: 12 * this.scale,
+                                rotation: 0
+                            });
+                            break;
+                        case 'line':
+                            if (x2 !== null && y2 !== null) {
+                                this.objects.push({
+                                    type: 'line',
+                                    x1: x1,
+                                    y1: y1,
+                                    x2: x2,
+                                    y2: y2,
+                                    rotation: 0
+                                });
+                            }
+                            break;
+                        case 'dimension':
+                            if (x2 !== null && y2 !== null) {
+                                const distance = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                                const actualDistance = Math.round(distance / this.scale);
+                                this.objects.push({
+                                    type: 'dimension',
+                                    x1: x1,
+                                    y1: y1,
+                                    x2: x2,
+                                    y2: y2,
+                                    dimension: actualDistance,
+                                    rotation: 0
+                                });
+                            }
+                            break;
+                        case 'wire':
+                            if (x2 !== null && y2 !== null) {
+                                this.objects.push({
+                                    type: 'wire',
+                                    x1: x1,
+                                    y1: y1,
+                                    x2: x2,
+                                    y2: y2,
+                                    rotation: 0
+                                });
+                            }
+                            break;
+                    }
+                    this.redraw();
+                }
+
+                drawPreview(x1, y1, x2, y2) {
+                    this.redraw();
+                    this.ctx.save();
+                    this.ctx.strokeStyle = '#3b82f6';
+                    this.ctx.setLineDash([5, 5]);
+                    
+                    if (this.selectedTool === 'line' || this.selectedTool === 'dimension' || this.selectedTool === 'wire') {
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(x1, y1);
+                        this.ctx.lineTo(x2, y2);
+                        this.ctx.stroke();
+                    }
+                    
+                    this.ctx.restore();
+                }
+
+                drawInitialCube() {
+                    const centerX = this.canvas.width / 2;
+                    const centerY = this.canvas.height / 2;
+                    
+                    // 標準尺寸：140mm(長) × 170mm(寬) × 500mm(高) - 放大1.8倍
+                    const cubeLength = 140 * 1.4;  // 長度 - 1.8倍放大
+                    const cubeWidth = 170 * 1.4;   // 寬度 - 1.8倍放大  
+                    const cubeHeight = 300 * 1.4;  // 高度 - 1.8倍放大
+                    
+                    // 完美置中的直立木箱
+                    this.objects.push({
+                        type: 'cube',
+                        x: centerX - cubeLength / 2,
+                        y: centerY - cubeHeight / 2,
+                        length: cubeLength,
+                        width: cubeWidth,
+                        height: cubeHeight
+                    });
+                    
+                    this.redraw();
+                }
+
+                clearCanvas() {
+                    this.objects = [];
+                    this.selectedObject = null;
+                    this.redraw();
+                    this.drawInitialCube();
+                }
+
+                redraw() {
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    
+                    this.objects.forEach(obj => {
+                        this.drawObject(obj);
+                    });
+                    
+                    if (this.selectedObject && this.selectedObject.type === 'rectangle') {
+                        this.drawResizeHandles(this.selectedObject);
+                    }
+                    
+                    if (this.selectedObject && this.selectedObject.type !== 'cube') {
+                        this.drawRotationHandle(this.selectedObject);
+                        this.drawDeleteButton(this.selectedObject);
+                    }
+                }
+
+                drawObject(obj) {
+                    this.ctx.save();
+                    
+                    // Apply rotation if object has rotation property
+                    if (obj.rotation && obj.type !== 'cube') {
+                        const center = this.getObjectCenter(obj);
+                        this.ctx.translate(center.x, center.y);
+                        this.ctx.rotate(obj.rotation);
+                        this.ctx.translate(-center.x, -center.y);
+                    }
+                    
+                    switch (obj.type) {
+                        case 'rectangle':
+                            this.drawRectangle(obj);
+                            break;
+                        case 'cube':
+                            this.drawCube(obj.x, obj.y, obj.length, obj.width, obj.height);
+                            break;
+                        case 'aquagrass':
+                            this.drawAquagrass(obj.x, obj.y, obj.length, obj.width, obj.orientation);
+                            break;
+                        case 'pipette':
+                            this.drawPipette(obj.x, obj.y, obj.length, obj.width, obj.orientation);
+                            break;
+                        case 'ledstrip':
+                            this.drawLEDStrip(obj.x, obj.y, obj.width, obj.height);
+                            break;
+                        case 'controlboard':
+                            this.drawControlBoard(obj.x, obj.y, obj.width, obj.height);
+                            break;
+                        case 'batterybox':
+                            this.drawBatteryBox(obj.x, obj.y, obj.width, obj.height);
+                            break;
+                        case 'switch':
+                            this.drawSwitch(obj.x, obj.y, obj.width, obj.height);
+                            break;
+                        case 'line':
+                            this.ctx.strokeStyle = '#374151';
+                            this.ctx.lineWidth = 2;
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(obj.x1, obj.y1);
+                            this.ctx.lineTo(obj.x2, obj.y2);
+                            this.ctx.stroke();
+                            break;
+                        case 'dimension':
+                            this.drawDimensionLine(obj.x1, obj.y1, obj.x2, obj.y2, obj.dimension);
+                            break;
+                        case 'wire':
+                            this.drawWire(obj.x1, obj.y1, obj.x2, obj.y2);
+                            break;
+                    }
+                    
+                    this.ctx.restore();
+                }
+
+                // Rotation functionality
+                getObjectCenter(obj) {
+                    if (obj.type === 'line' || obj.type === 'dimension' || obj.type === 'wire') {
+                        return {
+                            x: (obj.x1 + obj.x2) / 2,
+                            y: (obj.y1 + obj.y2) / 2
+                        };
+                    } else {
+                        let objWidth, objHeight;
+                        
+                        if (obj.type === 'aquagrass') {
+                            if (obj.orientation === 'horizontal') {
+                                objWidth = obj.length;
+                                objHeight = obj.width;
+                            } else {
+                                objWidth = obj.width;
+                                objHeight = obj.length;
+                            }
+                        } else if (obj.type === 'pipette') {
+                            if (obj.orientation === 'vertical') {
+                                objWidth = obj.width;
+                                objHeight = obj.length;
+                            } else {
+                                objWidth = obj.length;
+                                objHeight = obj.width;
+                            }
+                        } else {
+                            objWidth = obj.width || obj.length || 20;
+                            objHeight = obj.height || obj.width || 20;
+                        }
+                        
+                        return {
+                            x: obj.x + objWidth / 2,
+                            y: obj.y + objHeight / 2
+                        };
+                    }
+                }
+
+                drawRotationHandle(obj) {
+                    const center = this.getObjectCenter(obj);
+                    const handleRadius = 30;
+                    const handleX = center.x;
+                    const handleY = center.y - handleRadius;
+                    
+                    // Draw connection line
+                    this.ctx.strokeStyle = '#10b981';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.setLineDash([3, 3]);
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(center.x, center.y);
+                    this.ctx.lineTo(handleX, handleY);
+                    this.ctx.stroke();
+                    this.ctx.setLineDash([]);
+                    
+                    // Draw rotation handle
+                    this.ctx.fillStyle = '#10b981';
+                    this.ctx.strokeStyle = '#ffffff';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.beginPath();
+                    this.ctx.arc(handleX, handleY, 6, 0, 2 * Math.PI);
+                    this.ctx.fill();
+                    this.ctx.stroke();
+                    
+                    // Store handle position for hit testing
+                    obj._rotationHandleX = handleX;
+                    obj._rotationHandleY = handleY;
+                }
+
+                getRotationHandleAt(mouseX, mouseY) {
+                    if (!this.selectedObject || this.selectedObject.type === 'cube') return false;
+                    
+                    const obj = this.selectedObject;
+                    if (obj._rotationHandleX !== undefined && obj._rotationHandleY !== undefined) {
+                        const distance = Math.sqrt(
+                            Math.pow(mouseX - obj._rotationHandleX, 2) + 
+                            Math.pow(mouseY - obj._rotationHandleY, 2)
+                        );
+                        return distance <= 8;
+                    }
+                    return false;
+                }
+
+                getAngle(x, y, center) {
+                    return Math.atan2(y - center.y, x - center.x);
+                }
+
+                drawRectangle(obj) {
+                    // 初始化corners如果不存在
+                    if (!obj.corners) {
+                        obj.corners = {
+                            topLeft: { x: obj.x, y: obj.y },
+                            topRight: { x: obj.x + obj.width, y: obj.y },
+                            bottomRight: { x: obj.x + obj.width, y: obj.y + obj.height },
+                            bottomLeft: { x: obj.x, y: obj.y + obj.height }
+                        };
+                    }
+                    
+                    this.ctx.strokeStyle = '#8b5cf6';
+                    this.ctx.fillStyle = 'rgba(139, 92, 246, 0.1)';
+                    this.ctx.lineWidth = 2;
+                    
+                    // 繪製四邊形
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(obj.corners.topLeft.x, obj.corners.topLeft.y);
+                    this.ctx.lineTo(obj.corners.topRight.x, obj.corners.topRight.y);
+                    this.ctx.lineTo(obj.corners.bottomRight.x, obj.corners.bottomRight.y);
+                    this.ctx.lineTo(obj.corners.bottomLeft.x, obj.corners.bottomLeft.y);
+                    this.ctx.closePath();
+                    this.ctx.fill();
+                    this.ctx.stroke();
+                    
+                    // 繪製鉸鏈邊（左邊）
+                    this.ctx.strokeStyle = '#374151';
+                    this.ctx.lineWidth = 3;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(obj.corners.topLeft.x, obj.corners.topLeft.y);
+                    this.ctx.lineTo(obj.corners.bottomLeft.x, obj.corners.bottomLeft.y);
+                    this.ctx.stroke();
+                    
+                    // 計算中心點用於標籤
+                    const centerX = (obj.corners.topLeft.x + obj.corners.topRight.x + obj.corners.bottomLeft.x + obj.corners.bottomRight.x) / 4;
+                    const centerY = (obj.corners.topLeft.y + obj.corners.topRight.y + obj.corners.bottomLeft.y + obj.corners.bottomRight.y) / 4;
+                    
+                    this.ctx.fillStyle = '#374151';
+                    this.ctx.font = '12px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText('木箱門', centerX, centerY + obj.height/2 + 15);
+                }
+
+                drawCube(x, y, length, width, height) {
+                    // 完整的直立木箱技術圖 - 140×170×500mm
+                    const depthOffset = 60; // 立體深度偏移
+                    const boxHeight = height;
+                    
+                    this.ctx.strokeStyle = '#000000';
+                    this.ctx.lineWidth = 2;
+                    
+                    // === 前面板 (主視圖) ===
+                    this.ctx.strokeRect(x, y, length, boxHeight);
+                    
+                    // === 右側面板 ===
+                    this.ctx.strokeRect(x + length, y - depthOffset, depthOffset, boxHeight);
+                    
+                    // === 頂面板 ===
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, y);
+                    this.ctx.lineTo(x + depthOffset, y - depthOffset);
+                    this.ctx.lineTo(x + length + depthOffset, y - depthOffset);
+                    this.ctx.lineTo(x + length, y);
+                    this.ctx.closePath();
+                    this.ctx.stroke();
+                    
+                    // === 底面板 ===
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, y + boxHeight);
+                    this.ctx.lineTo(x + depthOffset, y + boxHeight - depthOffset);
+                    this.ctx.lineTo(x + length + depthOffset, y + boxHeight - depthOffset);
+                    this.ctx.lineTo(x + length, y + boxHeight);
+                    this.ctx.closePath();
+                    this.ctx.stroke();
+                    
+                    // === 左側面 (後側，實線) ===
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, y);
+                    this.ctx.lineTo(x + depthOffset, y - depthOffset);
+                    this.ctx.lineTo(x + depthOffset, y + boxHeight - depthOffset);
+                    this.ctx.lineTo(x, y + boxHeight);
+                    this.ctx.closePath();
+                    this.ctx.stroke();
+                    
+                    // === 背面板 (實線) ===
+                    this.ctx.strokeRect(x + depthOffset, y - depthOffset, length, boxHeight);
+                    
+                    // === 連接邊線 ===
+                    this.ctx.beginPath();
+                    // 前面到右側面
+                    this.ctx.moveTo(x + length, y);
+                    this.ctx.lineTo(x + length + depthOffset, y - depthOffset);
+                    this.ctx.moveTo(x + length, y + boxHeight);
+                    this.ctx.lineTo(x + length + depthOffset, y + boxHeight - depthOffset);
+                    this.ctx.stroke();
+                    
+
+                    
+                    // === 標註和文字 ===
+                    this.ctx.fillStyle = '#374151';
+                    this.ctx.font = '12px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText('直立木箱 140×170×500mm', x + length/2, y + boxHeight + 25);
+                    
+                    // 重置樣式
+                    this.ctx.strokeStyle = '#374151';
+                    this.ctx.lineWidth = 2;
+                }
+
+                drawResizeHandles(obj) {
+                    const handleSize = 8;
+                    
+                    // 確保corners存在
+                    if (!obj.corners) {
+                        obj.corners = {
+                            topLeft: { x: obj.x, y: obj.y },
+                            topRight: { x: obj.x + obj.width, y: obj.y },
+                            bottomRight: { x: obj.x + obj.width, y: obj.y + obj.height },
+                            bottomLeft: { x: obj.x, y: obj.y + obj.height }
+                        };
+                    }
+                    
+                    // 繪製四個角點控制點 - 藍色
+                    this.drawHandle(obj.corners.topLeft.x - handleSize/2, obj.corners.topLeft.y - handleSize/2, handleSize, '#3b82f6');
+                    this.drawHandle(obj.corners.topRight.x - handleSize/2, obj.corners.topRight.y - handleSize/2, handleSize, '#3b82f6');
+                    this.drawHandle(obj.corners.bottomLeft.x - handleSize/2, obj.corners.bottomLeft.y - handleSize/2, handleSize, '#3b82f6');
+                    this.drawHandle(obj.corners.bottomRight.x - handleSize/2, obj.corners.bottomRight.y - handleSize/2, handleSize, '#3b82f6');
+                    
+                    // 繪製邊線中點控制點 - 綠色 (用於調整大小)
+                    const topMidX = (obj.corners.topLeft.x + obj.corners.topRight.x) / 2;
+                    const topMidY = (obj.corners.topLeft.y + obj.corners.topRight.y) / 2;
+                    const bottomMidX = (obj.corners.bottomLeft.x + obj.corners.bottomRight.x) / 2;
+                    const bottomMidY = (obj.corners.bottomLeft.y + obj.corners.bottomRight.y) / 2;
+                    const leftMidX = (obj.corners.topLeft.x + obj.corners.bottomLeft.x) / 2;
+                    const leftMidY = (obj.corners.topLeft.y + obj.corners.bottomLeft.y) / 2;
+                    const rightMidX = (obj.corners.topRight.x + obj.corners.bottomRight.x) / 2;
+                    const rightMidY = (obj.corners.topRight.y + obj.corners.bottomRight.y) / 2;
+                    
+                    this.drawHandle(topMidX - handleSize/2, topMidY - handleSize/2, handleSize, '#10b981');
+                    this.drawHandle(bottomMidX - handleSize/2, bottomMidY - handleSize/2, handleSize, '#10b981');
+                    this.drawHandle(leftMidX - handleSize/2, leftMidY - handleSize/2, handleSize, '#10b981');
+                    this.drawHandle(rightMidX - handleSize/2, rightMidY - handleSize/2, handleSize, '#10b981');
+                }
+
+                drawHandle(x, y, size, color = '#3b82f6') {
+                    this.ctx.fillStyle = '#ffffff';
+                    this.ctx.fillRect(x, y, size, size);
+                    this.ctx.strokeStyle = color;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.strokeRect(x, y, size, size);
+                }
+
+                getResizeHandleAt(mouseX, mouseY) {
+                    if (!this.selectedObject || this.selectedObject.type !== 'rectangle') return null;
+                    
+                    const obj = this.selectedObject;
+                    const handleSize = 8;
+                    const tolerance = 4;
+                    
+                    // 確保corners存在
+                    if (!obj.corners) {
+                        obj.corners = {
+                            topLeft: { x: obj.x, y: obj.y },
+                            topRight: { x: obj.x + obj.width, y: obj.y },
+                            bottomRight: { x: obj.x + obj.width, y: obj.y + obj.height },
+                            bottomLeft: { x: obj.x, y: obj.y + obj.height }
+                        };
+                    }
+                    
+                    const handles = [
+                        { name: 'corner-tl', x: obj.corners.topLeft.x - handleSize/2, y: obj.corners.topLeft.y - handleSize/2 },
+                        { name: 'corner-tr', x: obj.corners.topRight.x - handleSize/2, y: obj.corners.topRight.y - handleSize/2 },
+                        { name: 'corner-bl', x: obj.corners.bottomLeft.x - handleSize/2, y: obj.corners.bottomLeft.y - handleSize/2 },
+                        { name: 'corner-br', x: obj.corners.bottomRight.x - handleSize/2, y: obj.corners.bottomRight.y - handleSize/2 }
+                    ];
+                    
+                    // 計算邊線中點
+                    const topMidX = (obj.corners.topLeft.x + obj.corners.topRight.x) / 2;
+                    const topMidY = (obj.corners.topLeft.y + obj.corners.topRight.y) / 2;
+                    const bottomMidX = (obj.corners.bottomLeft.x + obj.corners.bottomRight.x) / 2;
+                    const bottomMidY = (obj.corners.bottomLeft.y + obj.corners.bottomRight.y) / 2;
+                    const leftMidX = (obj.corners.topLeft.x + obj.corners.bottomLeft.x) / 2;
+                    const leftMidY = (obj.corners.topLeft.y + obj.corners.bottomLeft.y) / 2;
+                    const rightMidX = (obj.corners.topRight.x + obj.corners.bottomRight.x) / 2;
+                    const rightMidY = (obj.corners.topRight.y + obj.corners.bottomRight.y) / 2;
+                    
+                    handles.push(
+                        { name: 'edge-top', x: topMidX - handleSize/2, y: topMidY - handleSize/2 },
+                        { name: 'edge-bottom', x: bottomMidX - handleSize/2, y: bottomMidY - handleSize/2 },
+                        { name: 'edge-left', x: leftMidX - handleSize/2, y: leftMidY - handleSize/2 },
+                        { name: 'edge-right', x: rightMidX - handleSize/2, y: rightMidY - handleSize/2 }
+                    );
+                    
+                    for (const handle of handles) {
+                        if (mouseX >= handle.x - tolerance && mouseX <= handle.x + handleSize + tolerance &&
+                            mouseY >= handle.y - tolerance && mouseY <= handle.y + handleSize + tolerance) {
+                            return handle.name;
+                        }
+                    }
+                    
+                    return null;
+                }
+
+                getResizeCursor(handle) {
+                    const cursors = {
+                        'nw': 'nw-resize',
+                        'ne': 'ne-resize',
+                        'sw': 'sw-resize',
+                        'se': 'se-resize',
+                        'n': 'n-resize',
+                        's': 's-resize',
+                        'w': 'w-resize',
+                        'e': 'e-resize',
+                        'skew': 'move'
+                    };
+                    return cursors[handle] || 'default';
+                }
+
+                resizeObject(mouseX, mouseY, shiftKey) {
+                    if (!this.selectedObject || !this.resizeHandle) return;
+                    
+                    const obj = this.selectedObject;
+                    
+                    // 確保corners存在
+                    if (!obj.corners) {
+                        obj.corners = {
+                            topLeft: { x: obj.x, y: obj.y },
+                            topRight: { x: obj.x + obj.width, y: obj.y },
+                            bottomRight: { x: obj.x + obj.width, y: obj.y + obj.height },
+                            bottomLeft: { x: obj.x, y: obj.y + obj.height }
+                        };
+                    }
+                    
+                    // 角點變形 - 每個角點都可以獨立移動
+                    if (this.resizeHandle.startsWith('corner-')) {
+                        switch (this.resizeHandle) {
+                            case 'corner-tl':
+                                obj.corners.topLeft.x = mouseX;
+                                obj.corners.topLeft.y = mouseY;
+                                break;
+                            case 'corner-tr':
+                                obj.corners.topRight.x = mouseX;
+                                obj.corners.topRight.y = mouseY;
+                                break;
+                            case 'corner-bl':
+                                obj.corners.bottomLeft.x = mouseX;
+                                obj.corners.bottomLeft.y = mouseY;
+                                break;
+                            case 'corner-br':
+                                obj.corners.bottomRight.x = mouseX;
+                                obj.corners.bottomRight.y = mouseY;
+                                break;
+                        }
+                    }
+                    // 邊線中點拖動 - 同時移動兩個角點保持邊線平行
+                    else if (this.resizeHandle.startsWith('edge-')) {
+                        switch (this.resizeHandle) {
+                            case 'edge-top':
+                                const topMidOriginalX = (obj.corners.topLeft.x + obj.corners.topRight.x) / 2;
+                                const topMidOriginalY = (obj.corners.topLeft.y + obj.corners.topRight.y) / 2;
+                                const topDeltaX = mouseX - topMidOriginalX;
+                                const topDeltaY = mouseY - topMidOriginalY;
+                                obj.corners.topLeft.x += topDeltaX;
+                                obj.corners.topLeft.y += topDeltaY;
+                                obj.corners.topRight.x += topDeltaX;
+                                obj.corners.topRight.y += topDeltaY;
+                                break;
+                            case 'edge-bottom':
+                                const bottomMidOriginalX = (obj.corners.bottomLeft.x + obj.corners.bottomRight.x) / 2;
+                                const bottomMidOriginalY = (obj.corners.bottomLeft.y + obj.corners.bottomRight.y) / 2;
+                                const bottomDeltaX = mouseX - bottomMidOriginalX;
+                                const bottomDeltaY = mouseY - bottomMidOriginalY;
+                                obj.corners.bottomLeft.x += bottomDeltaX;
+                                obj.corners.bottomLeft.y += bottomDeltaY;
+                                obj.corners.bottomRight.x += bottomDeltaX;
+                                obj.corners.bottomRight.y += bottomDeltaY;
+                                break;
+                            case 'edge-left':
+                                const leftMidOriginalX = (obj.corners.topLeft.x + obj.corners.bottomLeft.x) / 2;
+                                const leftMidOriginalY = (obj.corners.topLeft.y + obj.corners.bottomLeft.y) / 2;
+                                const leftDeltaX = mouseX - leftMidOriginalX;
+                                const leftDeltaY = mouseY - leftMidOriginalY;
+                                obj.corners.topLeft.x += leftDeltaX;
+                                obj.corners.topLeft.y += leftDeltaY;
+                                obj.corners.bottomLeft.x += leftDeltaX;
+                                obj.corners.bottomLeft.y += leftDeltaY;
+                                break;
+                            case 'edge-right':
+                                const rightMidOriginalX = (obj.corners.topRight.x + obj.corners.bottomRight.x) / 2;
+                                const rightMidOriginalY = (obj.corners.topRight.y + obj.corners.bottomRight.y) / 2;
+                                const rightDeltaX = mouseX - rightMidOriginalX;
+                                const rightDeltaY = mouseY - rightMidOriginalY;
+                                obj.corners.topRight.x += rightDeltaX;
+                                obj.corners.topRight.y += rightDeltaY;
+                                obj.corners.bottomRight.x += rightDeltaX;
+                                obj.corners.bottomRight.y += rightDeltaY;
+                                break;
+                        }
+                    }
+                    
+                    // 更新原始的x, y, width, height以保持向後兼容
+                    const minX = Math.min(obj.corners.topLeft.x, obj.corners.topRight.x, obj.corners.bottomLeft.x, obj.corners.bottomRight.x);
+                    const maxX = Math.max(obj.corners.topLeft.x, obj.corners.topRight.x, obj.corners.bottomLeft.x, obj.corners.bottomRight.x);
+                    const minY = Math.min(obj.corners.topLeft.y, obj.corners.topRight.y, obj.corners.bottomLeft.y, obj.corners.bottomRight.y);
+                    const maxY = Math.max(obj.corners.topLeft.y, obj.corners.topRight.y, obj.corners.bottomLeft.y, obj.corners.bottomRight.y);
+                    
+                    obj.x = minX;
+                    obj.y = minY;
+                    obj.width = maxX - minX;
+                    obj.height = maxY - minY;
+                }
+
+                getObjectAt(mouseX, mouseY) {
+                    for (let i = this.objects.length - 1; i >= 0; i--) {
+                        const obj = this.objects[i];
+                        
+                        if (obj.type === 'line' || obj.type === 'dimension' || obj.type === 'wire') {
+                            const tolerance = 10;
+                            const distance = this.distanceToLine(mouseX, mouseY, obj.x1, obj.y1, obj.x2, obj.y2);
+                            if (distance <= tolerance) {
+                                return obj;
+                            }
+                        } else if (obj.type === 'rectangle') {
+                            // 使用新的corners系統進行碰撞檢測
+                            if (obj.corners) {
+                                if (this.pointInQuadrilateral(mouseX, mouseY, obj)) {
+                                    return obj;
+                                }
+                            } else {
+                                // 向後兼容舊的系統
+                                if (obj.skewX === 0 && obj.skewY === 0) {
+                                    if (mouseX >= obj.x && mouseX <= obj.x + obj.width &&
+                                        mouseY >= obj.y && mouseY <= obj.y + obj.height) {
+                                        return obj;
+                                    }
+                                } else {
+                                    if (this.pointInParallelogram(mouseX, mouseY, obj)) {
+                                        return obj;
+                                    }
+                                }
+                            }
+                        } else {
+                            let objWidth, objHeight;
+                            
+                            if (obj.type === 'aquagrass') {
+                                if (obj.orientation === 'horizontal') {
+                                    objWidth = obj.length;
+                                    objHeight = obj.width;
+                                } else {
+                                    objWidth = obj.width;
+                                    objHeight = obj.length;
+                                }
+                            } else if (obj.type === 'pipette') {
+                                if (obj.orientation === 'vertical') {
+                                    objWidth = obj.width;
+                                    objHeight = obj.length;
+                                } else {
+                                    objWidth = obj.length;
+                                    objHeight = obj.width;
+                                }
+                            } else if (obj.type === 'cube') {
+                                // 木箱的碰撞檢測 - 使用前面面板
+                                objWidth = obj.length;
+                                objHeight = obj.height;
+                            } else {
+                                objWidth = obj.width || obj.length || obj.diameter;
+                                objHeight = obj.height || obj.width || obj.diameter;
+                            }
+                            
+                            if (mouseX >= obj.x && mouseX <= obj.x + objWidth &&
+                                mouseY >= obj.y && mouseY <= obj.y + objHeight) {
+                                return obj;
+                            }
+                        }
+                    }
+                    return null;
+                }
+
+                pointInQuadrilateral(px, py, obj) {
+                    if (!obj.corners) return false;
+                    
+                    const polygon = [
+                        obj.corners.topLeft,
+                        obj.corners.topRight,
+                        obj.corners.bottomRight,
+                        obj.corners.bottomLeft
+                    ];
+                    
+                    const point = { x: px, y: py };
+                    let inside = false;
+                    
+                    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+                        if (((polygon[i].y > point.y) !== (polygon[j].y > point.y)) &&
+                            (point.x < (polygon[j].x - polygon[i].x) * (point.y - polygon[i].y) / (polygon[j].y - polygon[i].y) + polygon[i].x)) {
+                            inside = !inside;
+                        }
+                    }
+                    return inside;
+                }
+
+                pointInParallelogram(px, py, obj) {
+                    const p1 = { x: obj.x + obj.skewX, y: obj.y + obj.skewY };
+                    const p2 = { x: obj.x + obj.width + obj.skewX, y: obj.y + obj.skewY };
+                    const p3 = { x: obj.x + obj.width, y: obj.y + obj.height };
+                    const p4 = { x: obj.x, y: obj.y + obj.height };
+                    
+                    const point = { x: px, y: py };
+                    const polygon = [p1, p2, p3, p4];
+                    
+                    let inside = false;
+                    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+                        if (((polygon[i].y > point.y) !== (polygon[j].y > point.y)) &&
+                            (point.x < (polygon[j].x - polygon[i].x) * (point.y - polygon[i].y) / (polygon[j].y - polygon[i].y) + polygon[i].x)) {
+                            inside = !inside;
+                        }
+                    }
+                    return inside;
+                }
+
+                distanceToLine(px, py, x1, y1, x2, y2) {
+                    const A = px - x1;
+                    const B = py - y1;
+                    const C = x2 - x1;
+                    const D = y2 - y1;
+                    
+                    const dot = A * C + B * D;
+                    const lenSq = C * C + D * D;
+                    
+                    if (lenSq === 0) return Math.sqrt(A * A + B * B);
+                    
+                    let param = dot / lenSq;
+                    
+                    if (param < 0) {
+                        param = 0;
+                    } else if (param > 1) {
+                        param = 1;
+                    }
+                    
+                    const xx = x1 + param * C;
+                    const yy = y1 + param * D;
+                    
+                    const dx = px - xx;
+                    const dy = py - yy;
+                    
+                    return Math.sqrt(dx * dx + dy * dy);
+                }
+
+                drawLEDStrip(x, y, width, height) {
+                    this.ctx.fillStyle = '#fbbf24';
+                    this.ctx.fillRect(x, y, width, height);
+                    this.ctx.strokeStyle = '#92400e';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.strokeRect(x, y, width, height);
+                    
+                    this.ctx.fillStyle = '#f59e0b';
+                    const ledCount = Math.floor(width / 8);
+                    for (let i = 0; i < ledCount; i++) {
+                        const ledX = x + (i + 0.5) * (width / ledCount);
+                        const ledY = y + height / 2;
+                        this.ctx.beginPath();
+                        this.ctx.arc(ledX, ledY, 2, 0, 2 * Math.PI);
+                        this.ctx.fill();
+                    }
+                    
+                    this.ctx.fillStyle = '#374151';
+                    this.ctx.font = '10px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText('LED', x + width/2, y + height + 12);
+                }
+
+                drawControlBoard(x, y, width, height) {
+                    this.ctx.fillStyle = '#16a34a';
+                    this.ctx.fillRect(x, y, width, height);
+                    this.ctx.strokeStyle = '#15803d';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.strokeRect(x, y, width, height);
+                    
+                    this.ctx.fillStyle = '#374151';
+                    this.ctx.fillRect(x + width/2 - 4, y + height/2 - 2, 8, 4);
+                    
+                    this.ctx.fillStyle = '#e5e7eb';
+                    const points = [
+                        [x + 3, y + 3], [x + width - 3, y + 3],
+                        [x + 3, y + height - 3], [x + width - 3, y + height - 3]
+                    ];
+                    points.forEach(point => {
+                        this.ctx.beginPath();
+                        this.ctx.arc(point[0], point[1], 1.5, 0, 2 * Math.PI);
+                        this.ctx.fill();
+                    });
+                    
+                    this.ctx.fillStyle = '#374151';
+                    this.ctx.font = '10px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText('控制板', x + width/2, y + height + 12);
+                }
+
+                drawBatteryBox(x, y, width, height) {
+                    this.ctx.fillStyle = '#1f2937';
+                    this.ctx.fillRect(x, y, width, height);
+                    this.ctx.strokeStyle = '#374151';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.strokeRect(x, y, width, height);
+                    
+                    const batteryCount = Math.floor(width / 16);
+                    for (let i = 0; i < batteryCount; i++) {
+                        const battX = x + 2 + i * (width / batteryCount);
+                        const battWidth = (width / batteryCount) - 2;
+                        this.ctx.fillStyle = '#4b5563';
+                        this.ctx.fillRect(battX, y + 3, battWidth, height - 6);
+                    }
+                    
+                    this.ctx.fillStyle = '#dc2626';
+                    this.ctx.fillRect(x + width/2 - 6, y - 2, 12, 4);
+                    
+                    this.ctx.fillStyle = '#6b7280';
+                    this.ctx.fillRect(x + width/2 - 6, y + height - 2, 12, 4);
+                    
+                    this.ctx.fillStyle = '#374151';
+                    this.ctx.font = '10px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText('電池盒', x + width/2, y + height + 12);
+                }
+
+                drawSwitch(x, y, width, height) {
+                    this.ctx.fillStyle = '#d1d5db';
+                    this.ctx.fillRect(x, y, width, height);
+                    this.ctx.strokeStyle = '#6b7280';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.strokeRect(x, y, width, height);
+                    
+                    this.ctx.fillStyle = '#3b82f6';
+                    this.ctx.beginPath();
+                    this.ctx.arc(x + width/3, y + height/2, height/3, 0, 2 * Math.PI);
+                    this.ctx.fill();
+                    
+                    this.ctx.fillStyle = '#9ca3af';
+                    this.ctx.fillRect(x + 2, y + height/2 - 2, width - 4, 4);
+                    
+                    this.ctx.fillStyle = '#374151';
+                    this.ctx.font = '10px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText('開關', x + width/2, y + height + 12);
+                }
+
+                drawAquagrass(x, y, length, width, orientation = 'horizontal') {
+                    if (orientation === 'horizontal') {
+                        this.ctx.fillStyle = '#e5e7eb';
+                        this.ctx.fillRect(x, y, length, width);
+                        this.ctx.strokeStyle = '#6b7280';
+                        this.ctx.lineWidth = 1;
+                        this.ctx.strokeRect(x, y, length, width);
+                        
+                        this.ctx.fillStyle = '#9ca3af';
+                        this.ctx.fillRect(x - 8, y + width/4, 12, width/2);
+                        
+                        this.ctx.fillStyle = '#6b7280';
+                        this.ctx.fillRect(x + length, y + width/2 - 1, 8, 2);
+                        
+                        this.ctx.strokeStyle = '#6b7280';
+                        this.ctx.lineWidth = 1;
+                        for (let i = 1; i <= 4; i++) {
+                            const markX = x + (i * length / 5);
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(markX, y - 2);
+                            this.ctx.lineTo(markX, y);
+                            this.ctx.stroke();
+                        }
+                        
+                        this.ctx.fillStyle = '#374151';
+                        this.ctx.font = '10px Arial';
+                        this.ctx.textAlign = 'center';
+                        this.ctx.fillText('水草', x + length/2, y + width + 12);
+                    } else {
+                        this.ctx.fillStyle = '#e5e7eb';
+                        this.ctx.fillRect(x, y, width, length);
+                        this.ctx.strokeStyle = '#6b7280';
+                        this.ctx.lineWidth = 1;
+                        this.ctx.strokeRect(x, y, width, length);
+                        
+                        this.ctx.fillStyle = '#9ca3af';
+                        this.ctx.fillRect(x + width/4, y - 8, width/2, 12);
+                        
+                        this.ctx.fillStyle = '#6b7280';
+                        this.ctx.fillRect(x + width/2 - 1, y + length, 2, 8);
+                        
+                        this.ctx.strokeStyle = '#6b7280';
+                        this.ctx.lineWidth = 1;
+                        for (let i = 1; i <= 4; i++) {
+                            const markY = y + (i * length / 5);
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(x - 2, markY);
+                            this.ctx.lineTo(x, markY);
+                            this.ctx.stroke();
+                        }
+                        
+                        this.ctx.fillStyle = '#374151';
+                        this.ctx.font = '10px Arial';
+                        this.ctx.textAlign = 'center';
+                        this.ctx.fillText('水草', x + width + 12, y + length/2);
+                    }
+                }
+
+                drawPipette(x, y, length, width, orientation = 'vertical') {
+                    if (orientation === 'vertical') {
+                        this.ctx.fillStyle = '#e5e7eb';
+                        this.ctx.fillRect(x, y, width, length);
+                        this.ctx.strokeStyle = '#6b7280';
+                        this.ctx.lineWidth = 1;
+                        this.ctx.strokeRect(x, y, width, length);
+                        
+                        this.ctx.fillStyle = '#ef4444';
+                        this.ctx.strokeStyle = '#dc2626';
+                        this.ctx.lineWidth = 1;
+                        this.ctx.beginPath();
+                        this.ctx.arc(x + width/2, y - 4, 8, 0, 2 * Math.PI);
+                        this.ctx.fill();
+                        this.ctx.stroke();
+                        
+                        this.ctx.strokeStyle = '#6b7280';
+                        this.ctx.lineWidth = 0.5;
+                        for (let i = 1; i <= 6; i++) {
+                            const markY = y + (i * length / 7);
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(x - 3, markY);
+                            this.ctx.lineTo(x, markY);
+                            this.ctx.stroke();
+                        }
+                        
+                        this.ctx.fillStyle = '#6b7280';
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(x, y + length);
+                        this.ctx.lineTo(x + width, y + length);
+                        this.ctx.lineTo(x + width/2, y + length + 6);
+                        this.ctx.closePath();
+                        this.ctx.fill();
+                        
+                        this.ctx.fillStyle = '#374151';
+                        this.ctx.font = '10px Arial';
+                        this.ctx.textAlign = 'center';
+                        this.ctx.fillText('移液管', x + width/2, y + length + 20);
+                    } else {
+                        this.ctx.fillStyle = '#e5e7eb';
+                        this.ctx.fillRect(x, y, length, width);
+                        this.ctx.strokeStyle = '#6b7280';
+                        this.ctx.lineWidth = 1;
+                        this.ctx.strokeRect(x, y, length, width);
+                        
+                        this.ctx.fillStyle = '#ef4444';
+                        this.ctx.strokeStyle = '#dc2626';
+                        this.ctx.lineWidth = 1;
+                        this.ctx.beginPath();
+                        this.ctx.arc(x - 4, y + width/2, 8, 0, 2 * Math.PI);
+                        this.ctx.fill();
+                        this.ctx.stroke();
+                        
+                        this.ctx.strokeStyle = '#6b7280';
+                        this.ctx.lineWidth = 0.5;
+                        for (let i = 1; i <= 6; i++) {
+                            const markX = x + (i * length / 7);
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(markX, y - 3);
+                            this.ctx.lineTo(markX, y);
+                            this.ctx.stroke();
+                        }
+                        
+                        this.ctx.fillStyle = '#6b7280';
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(x + length, y);
+                        this.ctx.lineTo(x + length, y + width);
+                        this.ctx.lineTo(x + length + 6, y + width/2);
+                        this.ctx.closePath();
+                        this.ctx.fill();
+                        
+                        this.ctx.fillStyle = '#374151';
+                        this.ctx.font = '10px Arial';
+                        this.ctx.textAlign = 'center';
+                        this.ctx.fillText('移液管', x + length/2, y + width + 20);
+                    }
+                }
+
+                drawDimensionLine(x1, y1, x2, y2, dimension) {
+                    this.ctx.strokeStyle = '#ef4444';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.fillStyle = '#ef4444';
+                    this.ctx.font = '12px Arial';
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x1, y1);
+                    this.ctx.lineTo(x2, y2);
+                    this.ctx.stroke();
+                    
+                    const angle = Math.atan2(y2 - y1, x2 - x1);
+                    const arrowLength = 10;
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x1, y1);
+                    this.ctx.lineTo(x1 + arrowLength * Math.cos(angle + Math.PI - 0.3), 
+                                  y1 + arrowLength * Math.sin(angle + Math.PI - 0.3));
+                    this.ctx.moveTo(x1, y1);
+                    this.ctx.lineTo(x1 + arrowLength * Math.cos(angle + Math.PI + 0.3), 
+                                  y1 + arrowLength * Math.sin(angle + Math.PI + 0.3));
+                    this.ctx.stroke();
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x2, y2);
+                    this.ctx.lineTo(x2 + arrowLength * Math.cos(angle - 0.3), 
+                                  y2 + arrowLength * Math.sin(angle - 0.3));
+                    this.ctx.moveTo(x2, y2);
+                    this.ctx.lineTo(x2 + arrowLength * Math.cos(angle + 0.3), 
+                                  y2 + arrowLength * Math.sin(angle + 0.3));
+                    this.ctx.stroke();
+                    
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText(`${dimension}mm`, midX, midY - 5);
+                }
+
+                drawWire(x1, y1, x2, y2) {
+                    this.ctx.strokeStyle = '#ef4444';
+                    this.ctx.lineWidth = 3;
+                    this.ctx.lineCap = 'round';
+                    
+                    const midX = (x1 + x2) / 2;
+                    const midY = (y1 + y2) / 2;
+                    const controlOffset = 20;
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x1, y1);
+                    this.ctx.quadraticCurveTo(
+                        midX + (Math.random() - 0.5) * controlOffset,
+                        midY + (Math.random() - 0.5) * controlOffset,
+                        x2, y2
+                    );
+                    this.ctx.stroke();
+                    
+                    this.ctx.fillStyle = '#dc2626';
+                    this.ctx.beginPath();
+                    this.ctx.arc(x1, y1, 2, 0, 2 * Math.PI);
+                    this.ctx.fill();
+                    this.ctx.beginPath();
+                    this.ctx.arc(x2, y2, 2, 0, 2 * Math.PI);
+                    this.ctx.fill();
+                }
+
+                getControlBoardSize() {
+                    const size = document.getElementById('controlBoardSize').value;
+                    switch (size) {
+                        case 'small': return { width: 40, height: 25 };
+                        case 'medium': return { width: 60, height: 40 };
+                        case 'large': return { width: 80, height: 50 };
+                        default: return { width: 60, height: 40 };
+                    }
+                }
+
+                getBatteryBoxSize() {
+                    const size = document.getElementById('batteryBoxSize').value;
+                    switch (size) {
+                        case 'small': return { width: 16, height: 60 };
+                        case 'medium': return { width: 32, height: 60 };
+                        case 'large': return { width: 64, height: 60 };
+                        default: return { width: 32, height: 60 };
+                    }
+                }
+
+                drawDeleteButton(obj) {
+                    const buttonSize = 16;
+                    let buttonX, buttonY;
+                    
+                    if (obj.type === 'line' || obj.type === 'dimension' || obj.type === 'wire') {
+                        buttonX = obj.x2 + 5;
+                        buttonY = obj.y2 - buttonSize - 5;
+                    } else if (obj.type === 'rectangle') {
+                        buttonX = obj.x + obj.width + 5;
+                        buttonY = obj.y - buttonSize - 5;
+                    } else {
+                        let objWidth, objHeight;
+                        
+                        if (obj.type === 'aquagrass') {
+                            if (obj.orientation === 'horizontal') {
+                                objWidth = obj.length;
+                                objHeight = obj.width;
+                            } else {
+                                objWidth = obj.width;
+                                objHeight = obj.length;
+                            }
+                        } else if (obj.type === 'pipette') {
+                            if (obj.orientation === 'vertical') {
+                                objWidth = obj.width;
+                                objHeight = obj.length;
+                            } else {
+                                objWidth = obj.length;
+                                objHeight = obj.width;
+                            }
+                        } else {
+                            objWidth = obj.width || obj.length || obj.diameter || 20;
+                            objHeight = obj.height || obj.width || obj.diameter || 20;
+                        }
+                        
+                        buttonX = obj.x + objWidth + 5;
+                        buttonY = obj.y - buttonSize - 5;
+                    }
+                    
+                    this.ctx.fillStyle = '#ef4444';
+                    this.ctx.beginPath();
+                    this.ctx.arc(buttonX + buttonSize/2, buttonY + buttonSize/2, buttonSize/2, 0, 2 * Math.PI);
+                    this.ctx.fill();
+                    
+                    this.ctx.strokeStyle = '#ffffff';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.lineCap = 'round';
+                    
+                    const margin = 4;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(buttonX + margin, buttonY + margin);
+                    this.ctx.lineTo(buttonX + buttonSize - margin, buttonY + buttonSize - margin);
+                    this.ctx.moveTo(buttonX + buttonSize - margin, buttonY + margin);
+                    this.ctx.lineTo(buttonX + margin, buttonY + buttonSize - margin);
+                    this.ctx.stroke();
+                    
+                    obj._deleteButtonX = buttonX;
+                    obj._deleteButtonY = buttonY;
+                    obj._deleteButtonSize = buttonSize;
+                }
+
+                getDeleteButtonAt(mouseX, mouseY) {
+                    if (!this.selectedObject) return false;
+                    
+                    const obj = this.selectedObject;
+                    if (obj._deleteButtonX !== undefined && obj._deleteButtonY !== undefined) {
+                        const buttonX = obj._deleteButtonX;
+                        const buttonY = obj._deleteButtonY;
+                        const buttonSize = obj._deleteButtonSize;
+                        
+                        return (mouseX >= buttonX && mouseX <= buttonX + buttonSize &&
+                                mouseY >= buttonY && mouseY <= buttonY + buttonSize);
+                    }
+                    return false;
+                }
+
+                deleteSelectedObject() {
+                    if (!this.selectedObject || this.selectedObject.type === 'cube') return;
+                    
+                    const index = this.objects.indexOf(this.selectedObject);
+                    if (index > -1) {
+                        this.objects.splice(index, 1);
+                        this.selectedObject = null;
+                        this.redraw();
+                    }
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                if (!window.appInstance) {
+                    window.appInstance = new TechnicalDrawingApp();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
